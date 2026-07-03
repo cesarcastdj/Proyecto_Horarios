@@ -338,10 +338,10 @@ Estos archivos no se suben al repositorio. Solicítelos al coordinador del proye
 
 ## Contacto interno del equipo
 
-| Nombre          | Rol en el proyecto | Cúdela   |
+| Nombre          | Rol en el proyecto | Cédula   |
 | --------------- | ------------------ | -------- |
 | Cesar Castañeda | DEV                | 29587885 |
-| Cesar Castañeda | DEV                | 29587885 |
+| María Linarez   | DEV                | 30301421 |
 | Cesar Castañeda | DEV                | 29587885 |
 | Cesar Castañeda | DEV                | 29587885 |
 | Cesar Castañeda | DEV                | 29587885 |
