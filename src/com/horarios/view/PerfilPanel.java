@@ -64,6 +64,9 @@ public class PerfilPanel extends JPanel {
         cargarDesdeSesion();
     }
 
+    /**
+     * Configura y organiza los componentes visuales de la interfaz de usuario.
+     */
     private void construirUI() {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
@@ -182,11 +185,18 @@ public class PerfilPanel extends JPanel {
         add(sur, BorderLayout.SOUTH);
     }
 
+    /**
+     * Actualiza la instancia del usuario en sesión y recarga la interfaz.
+     * @param usuario Nuevo objeto de usuario.
+     */
     public void setUsuarioSesion(Usuario usuario) {
         this.usuarioSesion = usuario;
         cargarDesdeSesion();
     }
 
+    /**
+     * Refresca los datos del usuario desde la fuente de persistencia (Base de Datos).
+     */
     public void refrescar() {
         if (usuarioSesion != null && usuarioController != null) {
             Usuario fresco = usuarioController.buscarPorId(usuarioSesion.getIdUsuario());
@@ -197,6 +207,9 @@ public class PerfilPanel extends JPanel {
         cargarDesdeSesion();
     }
 
+    /**
+     * Carga los valores del objeto usuario en los campos de texto del formulario.
+     */
     private void cargarDesdeSesion() {
         if (usuarioSesion == null) {
             return;
@@ -232,6 +245,10 @@ public class PerfilPanel extends JPanel {
         txtClaveConfirm.setText("");
     }
 
+    /**
+     * Valida y procesa la actualización de los datos del perfil.
+     * Si el usuario es docente, también actualiza la información relacionada en el módulo de docentes.
+     */
     private void guardar() {
         if (usuarioSesion == null || usuarioController == null) {
             return;

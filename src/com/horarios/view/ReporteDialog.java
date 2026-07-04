@@ -72,6 +72,7 @@ public class ReporteDialog extends JDialog {
 
 
 
+    // Constantes para opciones por defecto de Select/ComboBox y formateo
     private static final String TODOS = "— Todos los docentes —";
 
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss");
@@ -94,6 +95,7 @@ public class ReporteDialog extends JDialog {
 
 
 
+    // Elementos gráficos de formulario
     private final JComboBox<TipoReporte> cboTipo = new JComboBox<>(TipoReporte.values());
 
     private final JComboBox<OpcionDocente> cboDocente = new JComboBox<>();
@@ -148,6 +150,9 @@ public class ReporteDialog extends JDialog {
 
 
 
+    /**
+     * Montaje de los contenedores gráficos y asignación de funcionalidad a botones interactivos.
+     */
     private void construir() {
 
         JPanel root = new JPanel(new BorderLayout(12, 12));
@@ -156,6 +161,7 @@ public class ReporteDialog extends JDialog {
 
 
 
+        // Formulario central
         JPanel form = new JPanel(new GridBagLayout());
 
         GridBagConstraints g = new GridBagConstraints();
@@ -178,6 +184,7 @@ public class ReporteDialog extends JDialog {
 
         form.add(cboTipo, g);
 
+        // Listener para actualizar el pre-conteo al cambiar de tipo de fecha
         cboTipo.addActionListener(e -> actualizarVistaPrevia());
 
 
@@ -202,10 +209,12 @@ public class ReporteDialog extends JDialog {
 
         form.add(cboDocente, g);
 
+        // Listener para actualizar pre-conteo al filtrar por docente
         cboDocente.addActionListener(e -> actualizarVistaPrevia());
 
 
 
+        // Etiqueta informativa HTML que actúa como contador rápido de coincidencias
         lblAyuda.setText("<html><small>Cargando vista previa…</small></html>");
 
         g.gridy = 2;
@@ -222,6 +231,7 @@ public class ReporteDialog extends JDialog {
 
 
 
+        // Barra inferior de botones de exportación y escape
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
 
         JButton btnPdf = new JButton("Generar PDF horarios");
@@ -240,6 +250,7 @@ public class ReporteDialog extends JDialog {
 
 
 
+        // Desactivación dura por reglas de seguridad y rol
         if (!PermisosRol.puedeExportarReportes(usuario)) {
 
             btnPdf.setEnabled(false);
@@ -264,6 +275,10 @@ public class ReporteDialog extends JDialog {
 
 
 
+    /**
+     * Ejecuta una simulación del filtrado en segundo plano y muestra en la UI 
+     * cuántos registros se enviarán al reporte PDF con los parámetros elegidos.
+     */
     private void actualizarVistaPrevia() {
 
         TipoReporte tipo = (TipoReporte) cboTipo.getSelectedItem();
@@ -274,6 +289,7 @@ public class ReporteDialog extends JDialog {
 
         }
 
+        // Utilidad compartida de servicio que realiza la filtración cruzada de docentes y fechas
         List<Horario> filtrados = ReporteService.filtrarParaReporte(
 
                 horarioController.listarActivos(), tipo, idDocenteSeleccionado());
@@ -290,6 +306,10 @@ public class ReporteDialog extends JDialog {
 
 
 
+    /**
+     * Consulta el controlador de docentes y puebla el comboBox inyectando
+     * un objeto personalizado (OpcionDocente) para almacenar el ID pero mostrar el Nombre.
+     */
     private void llenarDocentes() {
 
         cboDocente.removeAllItems();
@@ -312,6 +332,11 @@ public class ReporteDialog extends JDialog {
 
 
 
+    /**
+     * Extrae el ID real contenido en el ComboBox de docentes.
+     *
+     * @return El ID del docente de base de datos o -1 si está seleccionado "Todos".
+     */
     private int idDocenteSeleccionado() {
 
         OpcionDocente o = (OpcionDocente) cboDocente.getSelectedItem();
@@ -322,6 +347,10 @@ public class ReporteDialog extends JDialog {
 
 
 
+    /**
+     * Invoca al manejador central de reportes pasándole los parámetros exactos 
+     * recopilados de la UI.
+     */
     private void generarPdfHorarios() {
 
         TipoReporte tipo = (TipoReporte) cboTipo.getSelectedItem();
@@ -342,6 +371,10 @@ public class ReporteDialog extends JDialog {
 
 
 
+    /**
+     * Muestra la ventana de guardado específica para el PDF de resúmenes globales
+     * y despacha la petición al reporte estático general.
+     */
     private void generarPdfResumen() {
 
         JFileChooser fc = new JFileChooser();
@@ -374,6 +407,10 @@ public class ReporteDialog extends JDialog {
 
 
 
+    /**
+     * Clase auxiliar (Wrapper) para enlazar visualmente en el ComboBox 
+     * un ID de base de datos oculto con su cadena de texto representativa mostrada.
+     */
     private static final class OpcionDocente {
 
         final int id;

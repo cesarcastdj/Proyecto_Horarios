@@ -5,14 +5,30 @@ package com.horarios.util;
  */
 public class FilaReporteHorario {
 
+    /** Nombre textual del día de la semana (ej. "Lunes"). */
     private String dia;
+
+    /** Rango de horas que comprende el bloque (ej. "07:00 - 07:45"). */
     private String franja;
+
+    /** Nombre descriptivo de la materia académica. */
     private String asignatura;
+
+    /** Nombre y apellido del profesor asignado. */
     private String docente;
+
+    /** Identificación o nomenclatura física de la ubicación del aula. */
     private String aula;
+
+    /** Código institucional identificador único de la asignatura. */
     private String codigoAsignatura;
+
+    /** Cantidad acumulada o etiqueta representativa de horas académicas. */
     private String horasBloque;
 
+    /**
+     * Constructor por defecto para inicialización vacía requerida por marcos de reportes.
+     */
     public FilaReporteHorario() {
     }
 

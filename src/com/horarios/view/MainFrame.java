@@ -35,6 +35,10 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
+/**
+ * Clase principal que gestiona la interfaz gráfica del usuario (GUI) del sistema.
+ * Utiliza {@link CardLayout} para la navegación entre los distintos módulos del sistema.
+ */
 public class MainFrame extends JFrame {
 
     private final JPanel panelMenu;
@@ -57,6 +61,7 @@ public class MainFrame extends JFrame {
     private final PerfilPanel perfilPanel;
     private JLabel lblUsuarioEncabezado;
 
+    // Constantes para identificar cada vista dentro del CardLayout
     private static final String CARD_INICIO = "INICIO";
     private static final String CARD_DOCENTES = "DOCENTES";
     private static final String CARD_ASIGNATURAS = "ASIGNATURAS";
@@ -66,6 +71,12 @@ public class MainFrame extends JFrame {
     private static final String CARD_BITACORA = "BITACORA";
     private static final String CARD_PERFIL = "PERFIL";
 
+    /**
+     * Constructor que inicializa la ventana principal y todos sus componentes.* @param usuarioActual El usuario que ha iniciado sesión.
+     * @param usuarioActual
+     * @param usuarioController Controlador de usuarios.
+     * @param bitacoraController Controlador para el registro de auditoría.
+     */
     public MainFrame(Usuario usuarioActual, UsuarioController usuarioController, BitacoraController bitacoraController) {
         this.usuarioActual = usuarioActual;
         this.bitacoraController = bitacoraController != null ? bitacoraController : new BitacoraController();
@@ -75,6 +86,7 @@ public class MainFrame extends JFrame {
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
 
+        // Manejo del evento de cierre de ventana
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
@@ -85,6 +97,7 @@ public class MainFrame extends JFrame {
             }
         });
 
+        // Configuración del panel de menú lateral izquierdo
         panelMenu = new JPanel(new BorderLayout());
         panelMenu.setPreferredSize(new Dimension(260, 0));
         panelMenu.setBackground(new Color(33, 47, 61));
@@ -111,6 +124,7 @@ public class MainFrame extends JFrame {
         panelBotones.setLayout(new BoxLayout(panelBotones, BoxLayout.Y_AXIS));
         panelBotones.setOpaque(false);
 
+        // Creación de botones del menú
         JButton btnInicio = crearBotonMenu("Inicio");
         JButton btnDocentes = crearBotonMenu("Docentes");
         JButton btnAsignaturas = crearBotonMenu("Asignaturas");
@@ -118,6 +132,7 @@ public class MainFrame extends JFrame {
         JButton btnHorarios = crearBotonMenu("Horarios");
         JButton btnUsuarios = crearBotonMenu("Usuarios");
 
+        // Asignación de listeners para navegación
         btnInicio.addActionListener(e -> {
             if (inicioPanel != null) {
                 inicioPanel.refrescar();
@@ -130,6 +145,7 @@ public class MainFrame extends JFrame {
         btnHorarios.addActionListener(e -> mostrarCard(CARD_HORARIOS));
         btnUsuarios.addActionListener(e -> mostrarCard(CARD_USUARIOS));
 
+        // Registro de botones condicionados por permisos de rol
         agregarBotonMenuSiVisible(panelBotones, btnInicio, CARD_INICIO);
         agregarBotonMenuSiVisible(panelBotones, btnDocentes, CARD_DOCENTES);
         agregarBotonMenuSiVisible(panelBotones, btnAsignaturas, CARD_ASIGNATURAS);
@@ -166,10 +182,12 @@ public class MainFrame extends JFrame {
         panelMenu.add(panelEncabezado, BorderLayout.NORTH);
         panelMenu.add(scrollMenu, BorderLayout.CENTER);
 
+        // Configuración del panel de contenido central
         cardLayout = new CardLayout();
         panelContenido = new JPanel(cardLayout);
         panelContenido.setBorder(BorderFactory.createEmptyBorder(10, 15, 15, 15));
 
+        // Inicialización de controladores
         this.usuarioController = usuarioController != null ? usuarioController : new UsuarioController();
 
         docenteController = new DocenteController(this.usuarioController);
@@ -181,6 +199,7 @@ public class MainFrame extends JFrame {
         docenteController.reconciliarVinculos();
         configurarAuditoriaControladores();
 
+        // Inicialización de paneles y registro en CardLayout
         panelContenido.add(this.docentePanel = new DocentePanel(docenteController, usuarioActual), CARD_DOCENTES);
         this.docentePanel.setOnDatosCambiados(this::refrescarTrasCambioDocentes);
         panelContenido.add(this.asignaturaPanel = new AsignaturaPanel(asignaturaController, usuarioActual), CARD_ASIGNATURAS);
@@ -221,6 +240,7 @@ public class MainFrame extends JFrame {
         mostrarCard(CARD_INICIO);
     }
 
+    /** Crea un botón estilizado para el menú lateral */
     private JButton crearBotonMenu(String texto) {
         JButton btn = new JButton(texto);
         Dimension tam = new Dimension(220, 38);
@@ -231,18 +251,21 @@ public class MainFrame extends JFrame {
         return btn;
     }
 
+    /** Agrega un botón al menú con espaciado vertical */
     private void agregarBotonAlMenu(JPanel panel, JButton btn) {
         btn.setAlignmentX(Component.CENTER_ALIGNMENT);
         panel.add(btn);
         panel.add(Box.createVerticalStrut(8));
     }
 
+    /** Agrega botón solo si el usuario tiene los permisos adecuados */
     private void agregarBotonMenuSiVisible(JPanel panel, JButton btn, String card) {
         if (usuarioActual != null && PermisosRol.puedeVerModulo(usuarioActual, card)) {
             agregarBotonAlMenu(panel, btn);
         }
     }
 
+    /** Sincroniza la referencia de auditoría en los controladores */
     private void configurarAuditoriaControladores() {
         usuarioController.setContextoAuditoria(bitacoraController, usuarioActual);
         docenteController.setContextoAuditoria(bitacoraController, usuarioActual);
@@ -251,6 +274,7 @@ public class MainFrame extends JFrame {
         horarioController.setContextoAuditoria(bitacoraController, usuarioActual);
     }
 
+    /** Crea un panel contenedor básico con título y subtítulo */
     private JPanel crearPanelModulo(String titulo, String subtitulo) {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBorder(BorderFactory.createCompoundBorder(
@@ -275,6 +299,7 @@ public class MainFrame extends JFrame {
         horarioPanel.abrirDialogoReportesPdf();
     }
 
+    /** Cambia el panel visible en el CardLayout y refresca los datos del panel seleccionado */
     private void mostrarCard(String nombreCard) {
         if (CARD_INICIO.equals(nombreCard) && inicioPanel != null) {
             inicioPanel.refrescar();
@@ -303,6 +328,7 @@ public class MainFrame extends JFrame {
         cardLayout.show(panelContenido, nombreCard);
     }
 
+    /** Actualiza las vistas dependientes cuando se modifica la información de docentes */
     private void refrescarTrasCambioDocentes() {
         usuarioPanel.refrescar();
         if (inicioPanel != null) {
@@ -318,6 +344,7 @@ public class MainFrame extends JFrame {
         return usuarioActual.getEtiquetaSesion();
     }
 
+    /** Actualiza la información del usuario tras editar el perfil */
     private void onPerfilActualizado(Usuario actualizado) {
         this.usuarioActual = actualizado;
         if (lblUsuarioEncabezado != null) {
@@ -330,6 +357,7 @@ public class MainFrame extends JFrame {
         }
     }
 
+    /** Cierra la sesión actual y regresa al flujo de autenticación */
     private void cerrarSesion() {
         int opcion = Mensajes.confirmar("¿Desea cerrar sesión y volver al inicio de sesión?");
         if (opcion != 0) {
@@ -341,6 +369,12 @@ public class MainFrame extends JFrame {
     }
 
     // Muestra el login y, si es correcto, abre la ventana principal.
+
+    /**
+     * Gestiona el ciclo de vida del inicio de sesión.Muestra el login y, si es correcto, abre la ventana principal.
+     * @param usuarioController
+     * @param bitacoraController
+     */
     public static void iniciarSesionYMostrarPrincipal(UsuarioController usuarioController, BitacoraController bitacoraController) {
         AuthController auth = new AuthController(usuarioController);
         BitacoraController bitacora = bitacoraController != null ? bitacoraController : new BitacoraController();
@@ -388,6 +422,8 @@ public class MainFrame extends JFrame {
         new MainFrame(usuarioLogueado, usuarioController, bitacora).setVisible(true);
     }
 
+    /** Método principal de entrada de la aplicación
+     * @param args */
     public static void main(String[] args) {
         try {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
@@ -395,6 +431,7 @@ public class MainFrame extends JFrame {
         }
 
         SwingUtilities.invokeLater(() -> {
+            // Verificación de conexión a base de datos antes de iniciar
             if (!PersistenciaConfig.isJdbcDisponible()) {
                 Mensajes.error("No se pudo conectar con la base de datos.\n\n"
                         + "Verifique que el servicio MySQL esté activo y que la base de datos "

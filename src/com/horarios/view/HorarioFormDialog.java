@@ -29,6 +29,11 @@ import javax.swing.JPanel;
 import javax.swing.JSpinner;
 import javax.swing.SpinnerDateModel;
 
+/**
+ * Diálogo modal para la creación y edición de registros de horarios.
+ * Gestiona la selección de docentes, asignaturas, aulas, día de la semana
+ * y la franja horaria mediante componentes JSpinner.
+ */
 public class HorarioFormDialog extends JDialog {
 
     private static final String[] DIAS = {
@@ -61,6 +66,10 @@ public class HorarioFormDialog extends JDialog {
         }
     }
 
+    /**
+     * Clase envoltorio para mostrar objetos de modelo en los JComboBox,
+     * manteniendo el ID asociado para su procesamiento.
+     */
     private static final class EntidadCombo {
 
         final int id;
@@ -101,6 +110,7 @@ public class HorarioFormDialog extends JDialog {
         cboAula = new JComboBox<>();
         cboDia = new JComboBox<>(DIAS);
 
+        // Carga de catálogos desde los controladores
         if (docenteController != null) {
             for (Docente d : docenteController.listarActivosParaHorarios()) {
                 String nom = (d.getNombres() != null ? d.getNombres() : "") + " " + (d.getApellidos() != null ? d.getApellidos() : "");
@@ -121,6 +131,7 @@ public class HorarioFormDialog extends JDialog {
             }
         }
 
+        // Inicialización de selectores de tiempo (Spinners)
         Calendar calIni = Calendar.getInstance();
         calIni.set(Calendar.HOUR_OF_DAY, 8);
         calIni.set(Calendar.MINUTE, 0);
@@ -139,6 +150,7 @@ public class HorarioFormDialog extends JDialog {
         spFin = new JSpinner(smFin);
         spFin.setEditor(new JSpinner.DateEditor(spFin, "HH:mm:ss"));
 
+        // Construcción de la interfaz
         JPanel panelFormulario = new JPanel(new GridBagLayout());
         panelFormulario.setBorder(javax.swing.BorderFactory.createTitledBorder("Datos del horario"));
 
@@ -206,6 +218,7 @@ public class HorarioFormDialog extends JDialog {
         add(panelFormulario, BorderLayout.CENTER);
         add(panelBotones, BorderLayout.SOUTH);
 
+        // Selección de valores iniciales (Edición o pre-llenado)
         if (inicial != null) {
             seleccionarPorId(cboDocente, inicial.getIdDocente());
             seleccionarPorId(cboAsignatura, inicial.getIdAsignatura());
@@ -243,6 +256,7 @@ public class HorarioFormDialog extends JDialog {
         setLocationRelativeTo(owner);
     }
 
+    /** Método utilitario para encontrar y seleccionar un ítem en el combo basado en su ID. */
     private static void seleccionarPorId(JComboBox<EntidadCombo> combo, int id) {
         for (int i = 0; i < combo.getItemCount(); i++) {
             if (combo.getItemAt(i).id == id) {
@@ -252,6 +266,9 @@ public class HorarioFormDialog extends JDialog {
         }
     }
 
+    /** * Valida la información ingresada y construye el objeto Horario.
+     * @param soloLectura Si es true, simplemente cierra el diálogo.
+     */
     private void onAceptar(boolean soloLectura) {
         if (soloLectura) {
             resultado = null;
@@ -259,6 +276,7 @@ public class HorarioFormDialog extends JDialog {
             return;
         }
 
+        // Validación de existencia de datos necesarios
         if (cboDocente.getItemCount() == 0 || cboAsignatura.getItemCount() == 0 || cboAula.getItemCount() == 0) {
             Mensajes.error("Debe existir al menos un docente, una asignatura y un aula activos para registrar horarios.");
             return;
@@ -277,6 +295,7 @@ public class HorarioFormDialog extends JDialog {
             return;
         }
 
+        // Creación/Actualización del objeto Horario
         Horario h = new Horario();
         h.setIdDocente(doc.id);
         h.setIdAsignatura(asig.id);
@@ -284,6 +303,7 @@ public class HorarioFormDialog extends JDialog {
         h.setDiaSemana(dia);
         h.setHoraInicio(inicio);
         h.setHoraFin(fin);
+        // Selección de valores iniciales (Edición o pre-llenado)
         if (inicial != null) {
             h.setUsuarioCreador(inicial.getUsuarioCreador());
             h.setFechaRegistro(inicial.getFechaRegistro());
@@ -297,6 +317,7 @@ public class HorarioFormDialog extends JDialog {
         dispose();
     }
 
+    /** Convierte el valor del JSpinner (Date) a un objeto java.sql.Time. */
     private static Time toSqlTime(Object value) {
         Date d = (Date) value;
         Calendar c = Calendar.getInstance(Locale.getDefault());

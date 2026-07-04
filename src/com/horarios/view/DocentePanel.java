@@ -29,6 +29,12 @@ import javax.swing.table.AbstractTableModel;
 import javax.swing.table.TableRowSorter;
 import javax.swing.JFrame;
 
+/**
+ * Panel de gestión para el mantenimiento de Docentes (CRUD).
+ * Permite listar, registrar, modificar y filtrar docentes por nombre/cédula.
+ * * @author Eucarys Victoria Alvarez Vargas
+ * @version 1.0
+ */
 public class DocentePanel extends JPanel {
 
     private final DocenteController controller;
@@ -40,10 +46,18 @@ public class DocentePanel extends JPanel {
     private JTextField txtFiltro;
     private Runnable onDatosCambiados;
 
+    /**
+     * Constructor base.
+     * @param controller Controlador para la gestión de datos de docentes.
+     */
     public DocentePanel(DocenteController controller) {
         this(controller, null);
     }
 
+    /**
+     * Constructor base.
+     * @param controller Controlador para la gestión de datos de docentes.
+     */
     public DocentePanel(DocenteController controller, Usuario usuarioActual) {
         this.controller = controller;
         this.usuarioActual = usuarioActual;
@@ -54,10 +68,14 @@ public class DocentePanel extends JPanel {
         refrescarTabla();
     }
 
+    /**
+     * Inicializa los componentes visuales, layouts y listeners del panel.
+     */
     private void construirUI() {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
+        // Títulos y encabezado
         JLabel lblTitulo = new JLabel("Módulo de Docentes", SwingConstants.LEFT);
         lblTitulo.setFont(new Font("SansSerif", Font.BOLD, 22));
 
@@ -71,6 +89,7 @@ public class DocentePanel extends JPanel {
         header.add(lblTitulo, BorderLayout.NORTH);
         header.add(lblSubtitulo, BorderLayout.CENTER);
 
+        // Botones de acción CRUD
         JButton btnRegistrar = new JButton("Registrar");
         JButton btnModificar = new JButton("Modificar");
         JButton btnConsultar = new JButton("Consultar");
@@ -85,6 +104,7 @@ public class DocentePanel extends JPanel {
 
         JPanel panelAcciones = CrudPanelUtil.crearBarraAcciones(
                 btnRegistrar, btnModificar, btnConsultar, btnRefrescar, btnEliminar);
+        // Seguridad: aplica permisos según el rol del usuario
         PanelPermisosUtil.aplicarBotonesCrud(usuarioActual, PermisosRol.MOD_DOCENTES,
                 btnRegistrar, btnModificar, btnEliminar);
 
@@ -96,6 +116,7 @@ public class DocentePanel extends JPanel {
         panelNorte.add(header);
         panelNorte.add(panelAcciones);
 
+        // Filtro de búsqueda
         JPanel panelFiltro = new JPanel(new GridBagLayout());
         panelFiltro.setOpaque(false);
         panelFiltro.setBorder(BorderFactory.createEmptyBorder(8, 0, 4, 0));
@@ -118,6 +139,7 @@ public class DocentePanel extends JPanel {
         scrollTabla = new JScrollPane(tabla);
         scrollTabla.setBorder(BorderFactory.createTitledBorder("Docentes registrados (activos)"));
 
+        // Configuración de ordenamiento y filtrado de tabla
         sorter = new TableRowSorter<>(tableModel);
         tabla.setRowSorter(sorter);
         txtFiltro.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
@@ -145,6 +167,9 @@ public class DocentePanel extends JPanel {
         add(scrollTabla, BorderLayout.CENTER);
     }
 
+    /**
+     * Aplica el filtro de texto sobre la tabla.
+     */
     private void aplicarFiltro() {
         if (sorter == null) {
             return;
@@ -168,6 +193,9 @@ public class DocentePanel extends JPanel {
         });
     }
 
+    /**
+     * Lanza el diálogo para registrar un nuevo docente.
+     */
     private void registrarDocenteDialog() {
         JFrame owner = (JFrame) javax.swing.SwingUtilities.getWindowAncestor(this);
         DocenteFormDialog dlg = new DocenteFormDialog(owner, "Registrar Docente", null, false);
@@ -187,6 +215,9 @@ public class DocentePanel extends JPanel {
         notificarCambioDatos();
     }
 
+    /**
+     * @return El docente seleccionado en la tabla o null si no hay selección.
+     */
     private Docente docenteSeleccionado() {
         int viewRow = tabla.getSelectedRow();
         if (viewRow < 0) {
@@ -195,6 +226,9 @@ public class DocentePanel extends JPanel {
         return tableModel.getAt(tabla.convertRowIndexToModel(viewRow));
     }
 
+    /**
+     * Lanza el diálogo para modificar los datos de un docente.
+     */
     private void modificarDocenteDialog() {
         Docente existente = docenteSeleccionado();
         if (existente == null) {
@@ -225,6 +259,9 @@ public class DocentePanel extends JPanel {
         }
     }
 
+    /**
+     * Lanza el diálogo en modo solo lectura.
+     */
     private void consultarDocenteDialog() {
         Docente d = docenteSeleccionado();
         if (d == null) {
@@ -243,6 +280,9 @@ public class DocentePanel extends JPanel {
         dlg.setVisible(true);
     }
 
+    /**
+     * Elimina lógicamente un docente del sistema.
+     */
     private void eliminarDocente() {
         Docente existente = docenteSeleccionado();
         if (existente == null) {
@@ -308,6 +348,9 @@ public class DocentePanel extends JPanel {
         return sb.toString();
     }
 
+    /**
+     * Modelo de datos para la tabla de docentes.
+     */
     private class DocenteTableModel extends AbstractTableModel {
 
         private final String[] columnas = new String[]{"Cédula", "Nombres", "Apellidos", "Correo", "Teléfono"};

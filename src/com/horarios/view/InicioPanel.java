@@ -22,6 +22,12 @@ import javax.swing.SwingConstants;
 import java.awt.GridLayout;
 import java.awt.FlowLayout;
 
+/**
+ * Panel que actúa como el Dashboard o pantalla de inicio del sistema.
+ * Proporciona una vista general de las estadísticas actuales del sistema (docentes, 
+ * asignaturas, aulas, etc.) y ofrece accesos directos a los diferentes módulos,
+ * filtrados dinámicamente según los permisos del usuario activo.
+ */
 public class InicioPanel extends JPanel {
 
     private static final DateTimeFormatter FMT_FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
@@ -100,6 +106,7 @@ public class InicioPanel extends JPanel {
         lblHorariosValor = new JLabel("0", SwingConstants.CENTER);
         lblUsuariosValor = new JLabel("0", SwingConstants.CENTER);
 
+        // Creación de tarjetas informativas con indicadores de cantidad
         panelMetricas.add(crearTarjeta("Docentes activos", lblDocentesValor, new Color(52, 152, 219)));
         panelMetricas.add(crearTarjeta("Asignaturas activas", lblAsignaturasValor, new Color(46, 204, 113)));
         panelMetricas.add(crearTarjeta("Aulas activas", lblAulasValor, new Color(155, 89, 182)));
@@ -114,6 +121,9 @@ public class InicioPanel extends JPanel {
         iniciarRelojEnVivo();
     }
 
+    /**
+     * Configura e inicia el temporizador que actualiza la etiqueta de hora cada segundo.
+     */
     private void iniciarRelojEnVivo() {
         if (timerReloj != null) {
             timerReloj.stop();
@@ -132,6 +142,13 @@ public class InicioPanel extends JPanel {
         super.removeNotify();
     }
 
+    /**
+     * Genera un componente gráfico tipo "tarjeta" para mostrar métricas individuales.
+     * @param titulo Texto descriptivo del indicador.
+     * @param lblValor JLabel que contiene el número a mostrar.
+     * @param colorBarra Color del borde lateral decorativo.
+     * @return Panel configurado como tarjeta.
+     */
     private JPanel crearTarjeta(String titulo, JLabel lblValor, Color colorBarra) {
         JPanel card = new JPanel(new BorderLayout());
         card.setBackground(Color.WHITE);
@@ -160,9 +177,16 @@ public class InicioPanel extends JPanel {
         return card;
     }
 
+    /**
+     * Genera el panel de botones de acceso rápido.
+     * Aplica validaciones de seguridad basadas en {@link PermisosRol} para ocultar
+     * módulos a los que el usuario actual no tenga acceso.
+     * @return Panel con botones de navegación.
+     */
     private JPanel crearPanelAccesosRapidos() {
         JPanel card = new JPanel(new BorderLayout(10, 10));
         card.setBackground(Color.WHITE);
+        // Borde compuesto: Barra lateral de color + contorno sutil + margen interno
         card.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(new Color(220, 220, 220)),
                 BorderFactory.createEmptyBorder(12, 12, 12, 12)
@@ -192,6 +216,7 @@ public class InicioPanel extends JPanel {
         botones.add(b4);
         botones.add(b5);
 
+        // Visibilidad de botones basada en privilegios del usuario
         if (usuarioActual != null && PermisosRol.puedeVerModulo(usuarioActual, PermisosRol.MOD_USUARIOS)) {
             b5.setVisible(true);
         } else {
@@ -209,6 +234,7 @@ public class InicioPanel extends JPanel {
         if (usuarioActual != null && !PermisosRol.puedeVerModulo(usuarioActual, PermisosRol.MOD_AULAS)) {
             b3.setVisible(false);
         }
+        // Secciones de reporte solo disponibles con permisos de exportación
         if (usuarioActual != null && PermisosRol.puedeExportarReportes(usuarioActual)) {
             if (onAbrirReportesPdf != null) {
                 JButton btnPdf = new JButton("Reportes PDF");
@@ -256,6 +282,10 @@ public class InicioPanel extends JPanel {
         this.onAbrirReportesPdf = onAbrirReportesPdf;
     }
 
+    /**
+     * Actualiza el usuario de sesión y refresca la etiqueta de usuario en el panel.
+     * @param usuario Usuario autenticado actualmente.
+     */
     public void setUsuarioSesion(Usuario usuario) {
         this.usuarioActual = usuario;
         if (lblUsuario != null) {
@@ -263,6 +293,9 @@ public class InicioPanel extends JPanel {
         }
     }
 
+    /**
+     * Refresca los contadores de los módulos consultando la base de datos a través de los controladores.
+     */
     public final void refrescar() {
         lblFechaHora.setText("Fecha/Hora: " + LocalDateTime.now().format(FMT_FECHA_HORA));
 

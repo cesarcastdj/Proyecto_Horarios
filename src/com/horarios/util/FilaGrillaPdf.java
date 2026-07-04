@@ -5,18 +5,39 @@ package com.horarios.util;
  */
 public class FilaGrillaPdf {
 
+    /** Representación textual del intervalo de tiempo (ej. "07:00 - 07:45"). */
     private String entSal;
+
+    /** Contenido de asignaciones planificadas para el día Lunes. */
     private String lun;
+
+    /** Contenido de asignaciones planificadas para el día Martes. */
     private String mar;
+
+    /** Contenido de asignaciones planificadas para el día Miércoles. */
     private String mie;
+
+    /** Contenido de asignaciones planificadas para el día Jueves. */
     private String jue;
+
+    /** Contenido de asignaciones planificadas para el día Viernes. */
     private String vie;
+
+    /** Contenido de asignaciones planificadas para el día Sábado. */
     private String sab;
+
+    /** Contenido de asignaciones planificadas para el día Domingo. */
     private String dom;
 
+    /**
+     * Constructor por defecto requerido para marcos de mapeo y estructuración en vacío.
+     */
     public FilaGrillaPdf() {
     }
 
+    /**
+     * Constructor por defecto requerido para marcos de mapeo y estructuración en vacío.
+     */
     public FilaGrillaPdf(String entSal, String lun, String mar, String mie, String jue, String vie, String sab, String dom) {
         this.entSal = entSal;
         this.lun = lun;

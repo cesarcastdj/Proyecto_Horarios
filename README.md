@@ -317,34 +317,36 @@ Registra login, logout, CRUD, intentos fallidos y exportaciones en la tabla `bit
 
 ### Incluida en este repositorio
 
-| Archivo | Contenido |
-| ------- | --------- |
-| `README.md` | Instalación, configuración y uso del proyecto |
-| `lib/LEEME.txt` | Conector MySQL |
-| `lib/LEEME_JASPER.txt` | Dependencias PDF |
+| Archivo                | Contenido                                     |
+| ---------------------- | --------------------------------------------- |
+| `README.md`            | Instalación, configuración y uso del proyecto |
+| `lib/LEEME.txt`        | Conector MySQL                                |
+| `lib/LEEME_JASPER.txt` | Dependencias PDF                              |
 
 ### No incluida en Git (entrega interna del equipo)
 
 Estos archivos no se suben al repositorio. Solicítelos al coordinador del proyecto:
 
-| Archivo | Contenido |
-| ------- | --------- |
-| `MANUAL_USUARIO.md` | Uso diario de la aplicación |
-| `docs/CHECKLIST_PRUEBAS.md` | Pruebas antes de entregar / defensa |
-| `DiagramasUML/` | UML y modelo entidad-relación |
-| `RESTRICCIONES ESTRICTAS DEL PROYECTO Y DIRECTRICES DE INGENIERÍA .md` | Enunciado académico |
+| Archivo                                                                | Contenido                           |
+| ---------------------------------------------------------------------- | ----------------------------------- |
+| `MANUAL_USUARIO.md`                                                    | Uso diario de la aplicación         |
+| `docs/CHECKLIST_PRUEBAS.md`                                            | Pruebas antes de entregar / defensa |
+| `DiagramasUML/`                                                        | UML y modelo entidad-relación       |
+| `RESTRICCIONES ESTRICTAS DEL PROYECTO Y DIRECTRICES DE INGENIERÍA .md` | Enunciado académico                 |
 
 ---
 
 ## Contacto interno del equipo
 
-| Nombre          | Rol en el proyecto | Cúdela   |
-| --------------- | ------------------ | -------- |
-| Cesar Castañeda | DEV                | 29587885 |
-| Cesar Castañeda | DEV                | 29587885 |
-| Cesar Castañeda | DEV                | 29587885 |
-| Cesar Castañeda | DEV                | 29587885 |
-| Cesar Castañeda | DEV                | 29587885 |
+| Nombre            | Rol en el proyecto | Cúdela   |
+| ----------------- | ------------------ | -------- |
+| Cesar Castañeda   | DEV                | 29587885 |
+| Kevin Rodríguez   | DEV                | 30128514 |
+| Michael Sangronis | DEV                | 31263037 |
+| María Linarez     | DEV                | 30301421 |
+| Eucarys Alvarez   | DEV                | 30396809 |
+
+> Profesor: Steven Suarez
 
 ### Poner nombres muchachos!
 

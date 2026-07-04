@@ -14,6 +14,12 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 
+/**
+ * Diálogo modal para la creación o edición de información de los docentes.
+ * Implementa validaciones específicas para cédula, formato de nombre y contacto.
+ * * @author Eucarys Victoria Alvarez Vargas
+ * @version 1.0
+ */
 public class DocenteFormDialog extends JDialog {
 
     private final JTextField txtCedula;
@@ -24,6 +30,13 @@ public class DocenteFormDialog extends JDialog {
 
     private Docente resultado;
 
+    /**
+     * Constructor del formulario de Docente.
+     * * @param owner Ventana padre.
+     * @param titulo Título de la ventana.
+     * @param inicial Objeto Docente si es edición, null si es nuevo.
+     * @param soloLectura Indica si los campos deben ser de solo lectura.
+     */
     public DocenteFormDialog(JFrame owner, String titulo, Docente inicial, boolean soloLectura) {
         super(owner, titulo, true);
         setLayout(new BorderLayout(10, 10));
@@ -105,6 +118,9 @@ public class DocenteFormDialog extends JDialog {
         setLocationRelativeTo(owner);
     }
 
+    /**
+     * Valida los datos introducidos por el usuario antes de procesarlos.
+     */
     private void onAceptar(boolean soloLectura) {
         if (soloLectura) {
             resultado = null;
@@ -118,6 +134,7 @@ public class DocenteFormDialog extends JDialog {
         String correo = txtCorreo.getText() != null ? txtCorreo.getText().trim() : "";
         String telefono = txtTelefono.getText() != null ? txtTelefono.getText().trim() : "";
 
+        // Validaciones obligatorias y de formato
         if (cedula.isEmpty() || nombres.isEmpty() || apellidos.isEmpty() || correo.isEmpty() || telefono.isEmpty()) {
             Mensajes.error("Complete todos los campos obligatorios.");
             return;

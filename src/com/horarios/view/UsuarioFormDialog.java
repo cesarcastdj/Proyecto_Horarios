@@ -16,10 +16,18 @@ import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 
+/**
+ * Diálogo para la gestión de usuarios (registro, modificación y consulta).
+ * Permite capturar los datos del usuario, definir su rol y gestionar su estado.
+ * * @author Sistema de Gestión de Horarios
+ */
 public class UsuarioFormDialog extends JDialog {
 
     private static final String MANTENER_DOCENTE = "— Mantener DOCENTE —";
 
+    /**
+     * Define el modo en que operará el formulario.
+     */
     private enum ModoFormulario {
         REGISTRAR, MODIFICAR, CONSULTAR
     }
@@ -38,6 +46,13 @@ public class UsuarioFormDialog extends JDialog {
 
     private Usuario resultado;
 
+    /**
+     * Constructor del diálogo de usuario.
+     * @param owner El frame padre del diálogo.
+     * @param titulo Título de la ventana.
+     * @param inicial Usuario inicial para edición/consulta (null para registro).
+     * @param soloLectura Indica si el formulario es solo para consulta.
+     */
     public UsuarioFormDialog(JFrame owner, String titulo, Usuario inicial, boolean soloLectura) {
         super(owner, titulo, true);
         setLayout(new BorderLayout(10, 10));
@@ -172,6 +187,9 @@ public class UsuarioFormDialog extends JDialog {
         setLocationRelativeTo(owner);
     }
 
+    /**
+     * Configura los roles disponibles en el JComboBox según el modo del formulario.
+     */
     private void configurarComboRoles() {
         cboRol.removeAllItems();
         if (modo == ModoFormulario.CONSULTAR) {
@@ -190,6 +208,10 @@ public class UsuarioFormDialog extends JDialog {
         cboRol.addItem("COORDINADOR");
     }
 
+    /**
+     * Selecciona el rol correspondiente al usuario en el combo box.
+     * @param rol String del rol a seleccionar.
+     */
     private void seleccionarRolInicial(String rol) {
         if (rol == null) {
             return;
@@ -210,6 +232,10 @@ public class UsuarioFormDialog extends JDialog {
         }
     }
 
+    /**
+     * Resuelve el valor del rol seleccionado en el combo box.
+     * @return El nombre del rol.
+     */
     private String resolverRolSeleccionado() {
         Object sel = cboRol.getSelectedItem();
         if (sel == null) {
@@ -222,6 +248,9 @@ public class UsuarioFormDialog extends JDialog {
         return rol;
     }
 
+    /**
+     * Acción ejecutada al presionar Aceptar. Valida los campos y cierra el diálogo.
+     */
     private void onAceptar() {
         if (modo == ModoFormulario.CONSULTAR) {
             resultado = null;
@@ -274,11 +303,18 @@ public class UsuarioFormDialog extends JDialog {
         dispose();
     }
 
+    /**
+     * Acción ejecutada al presionar Cancelar.
+     */
     private void onCancelar() {
         resultado = null;
         dispose();
     }
 
+    /**
+     * Retorna el usuario resultante de la operación.
+     * @return El objeto usuario creado o modificado.
+     */
     public Usuario getResultado() {
         return resultado;
     }

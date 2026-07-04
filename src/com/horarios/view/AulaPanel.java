@@ -23,6 +23,12 @@ import javax.swing.JTable;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.JFrame;
 
+/**
+ * Panel principal para la gestión gráfica (CRUD) del catálogo de Aulas.
+ * Agrupa la visualización en tabla y los botones para operar registros.
+ * * @author
+ * @version 1.0
+ */
 public class AulaPanel extends JPanel {
 
     private final AulaController controller;
@@ -31,10 +37,20 @@ public class AulaPanel extends JPanel {
     private final JTable tabla;
     private JScrollPane scrollTabla;
 
+    /**
+     * Constructor principal (Sin usuario actual explícito).
+     *
+     * @param controller Instancia del controlador de aulas.
+     */
     public AulaPanel(AulaController controller) {
         this(controller, null);
     }
 
+    /**
+     * Constructor principal (Sin usuario actual explícito).
+     *
+     * @param controller Instancia del controlador de aulas.
+     */
     public AulaPanel(AulaController controller, Usuario usuarioActual) {
         this.controller = controller;
         this.usuarioActual = usuarioActual;
@@ -44,10 +60,14 @@ public class AulaPanel extends JPanel {
         refrescarTabla();
     }
 
+    /**
+     * Ensambla la estructura del componente de UI y asigna eventos.
+     */
     private void construirUI() {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
+        // Textos descriptivos
         JLabel lblTitulo = new JLabel("Módulo de Aulas", SwingConstants.LEFT);
         lblTitulo.setFont(new Font("SansSerif", Font.BOLD, 22));
 
@@ -61,18 +81,21 @@ public class AulaPanel extends JPanel {
         header.add(lblTitulo, BorderLayout.NORTH);
         header.add(lblSubtitulo, BorderLayout.CENTER);
 
+        // Controles de acción CRUD
         JButton btnRegistrar = new JButton("Registrar");
         JButton btnModificar = new JButton("Modificar");
         JButton btnConsultar = new JButton("Consultar");
         JButton btnRefrescar = new JButton("Refrescar");
         JButton btnEliminar = new JButton("Eliminar");
 
+        // Listeners a flujos locales
         btnRegistrar.addActionListener(e -> registrarAulaDialog());
         btnModificar.addActionListener(e -> modificarAulaDialog());
         btnConsultar.addActionListener(e -> consultarAulaDialog());
         btnRefrescar.addActionListener(e -> refrescarTabla());
         btnEliminar.addActionListener(e -> eliminarAula());
 
+        // Generación de barra con permisos dinámicos
         JPanel panelAcciones = CrudPanelUtil.crearBarraAcciones(
                 btnRegistrar, btnModificar, btnConsultar, btnRefrescar, btnEliminar);
         PanelPermisosUtil.aplicarBotonesCrud(usuarioActual, PermisosRol.MOD_AULAS,
@@ -86,6 +109,7 @@ public class AulaPanel extends JPanel {
         panelNorte.add(header);
         panelNorte.add(panelAcciones);
 
+        // Inicialización de la zona de tabla
         scrollTabla = new JScrollPane(tabla);
         scrollTabla.setBorder(BorderFactory.createTitledBorder("Aulas registradas (activas)"));
         tabla.setFillsViewportHeight(true);
@@ -96,6 +120,9 @@ public class AulaPanel extends JPanel {
         add(scrollTabla, BorderLayout.CENTER);
     }
 
+    /**
+     * Resuelve cuál aula se encuentra resaltada por el usuario en la tabla.
+     */
     private Aula aulaSeleccionada() {
         int viewRow = tabla.getSelectedRow();
         if (viewRow < 0) {
@@ -104,6 +131,9 @@ public class AulaPanel extends JPanel {
         return tableModel.getAt(tabla.convertRowIndexToModel(viewRow));
     }
 
+    /**
+     * Método para insertar un aula nueva mediante un diálogo modal.
+     */
     private void registrarAulaDialog() {
         JFrame owner = (JFrame) javax.swing.SwingUtilities.getWindowAncestor(this);
         AulaFormDialog dlg = new AulaFormDialog(owner, "Registrar Aula", null, false);
@@ -122,8 +152,12 @@ public class AulaPanel extends JPanel {
         refrescarTabla();
     }
 
+    /**
+     * Método para actualizar la información de un aula, verificando selección previa o código.
+     */
     private void modificarAulaDialog() {
         Aula existente = aulaSeleccionada();
+        // Modalidad de búsqueda si no seleccionó en la lista visual
         if (existente == null) {
             String codigo = Mensajes.pedirTextoNoVacioCancelable("Seleccione una fila o ingrese el CÓDIGO del aula a modificar:");
             if (codigo == null) {
@@ -143,6 +177,7 @@ public class AulaPanel extends JPanel {
         if (actualizado == null) {
             return;
         }
+        // Conservación del ID interno de la BD
         actualizado.setIdAula(existente.getIdAula());
         boolean ok = controller.actualizar(actualizado);
         if (ok) {
@@ -154,6 +189,9 @@ public class AulaPanel extends JPanel {
         }
     }
 
+    /**
+     * Abre el modal de aula en modo de solo lectura.
+     */
     private void consultarAulaDialog() {
         Aula a = aulaSeleccionada();
         if (a == null) {
@@ -172,8 +210,12 @@ public class AulaPanel extends JPanel {
         dlg.setVisible(true);
     }
 
+    /**
+     * Da de baja lógicamente un aula del catálogo pidiendo previa confirmación.
+     */
     private void eliminarAula() {
         Aula existente = aulaSeleccionada();
+        // Modalidad de búsqueda si no seleccionó en la lista visual
         if (existente == null) {
             String codigo = Mensajes.pedirTextoNoVacioCancelable("Seleccione una fila o ingrese el CÓDIGO del aula a eliminar:");
             if (codigo == null) {
@@ -198,6 +240,10 @@ public class AulaPanel extends JPanel {
         }
     }
 
+    /**
+     * Refresca la información del JTable cargando la data más actual y forzando
+     * el auto escalado inteligente.
+     */
     private void refrescarTabla() {
         tableModel.setDatos(controller.listarActivas());
         TablaUtil.aplicarAnchosContenidoYRellenarPadre(scrollTabla, tabla, 14, 52, 520, new int[]{1});
@@ -207,6 +253,9 @@ public class AulaPanel extends JPanel {
         refrescarTabla();
     }
 
+    /**
+     * Clase interna que sirve de puente entre los datos del Aula y la visualización tabular.
+     */
     private class AulaTableModel extends AbstractTableModel {
 
         private final String[] columnas = new String[]{"Código", "Descripción", "Capacidad"};

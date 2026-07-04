@@ -33,6 +33,12 @@ import javax.swing.table.TableRowSorter;
 import javax.swing.JFrame;
 import javax.swing.BoxLayout;
 
+/**
+ * Panel para la gestión de usuarios del sistema.
+ * Permite registrar, modificar, consultar y eliminar usuarios, así como filtrar
+ * la lista de usuarios registrados.
+ * * @author Sistema de Gestión de Horarios
+ */
 public class UsuarioPanel extends JPanel {
 
     private final UsuarioController controller;
@@ -46,10 +52,20 @@ public class UsuarioPanel extends JPanel {
     private JComboBox<String> cboRolFiltro;
     private JComboBox<String> cboEstadoFiltro;
 
+    /**
+     * Constructor básico del panel de usuarios.
+     * @param controller Controlador de usuarios.
+     * @param docenteController Controlador de docentes.
+     */
     public UsuarioPanel(UsuarioController controller, DocenteController docenteController) {
         this(controller, docenteController, null);
     }
 
+    /**
+     * Constructor básico del panel de usuarios.
+     * @param controller Controlador de usuarios.
+     * @param docenteController Controlador de docentes.
+     */
     public UsuarioPanel(UsuarioController controller, DocenteController docenteController, Usuario usuarioActual) {
         this.controller = controller;
         this.docenteController = docenteController;
@@ -60,6 +76,9 @@ public class UsuarioPanel extends JPanel {
         refrescarTabla();
     }
 
+    /**
+     * Construye y organiza los componentes visuales del panel.
+     */
     private void construirUI() {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
@@ -174,6 +193,9 @@ public class UsuarioPanel extends JPanel {
         refrescarTabla();
     }
 
+    /**
+     * Aplica los filtros de búsqueda a la tabla.
+     */
     private void aplicarFiltro() {
         if (sorter == null) {
             return;
@@ -209,6 +231,9 @@ public class UsuarioPanel extends JPanel {
         });
     }
 
+    /**
+     * Abre el diálogo para registrar un nuevo usuario.
+     */
     private void registrarUsuarioDialog() {
         JFrame owner = (JFrame) javax.swing.SwingUtilities.getWindowAncestor(this);
         UsuarioFormDialog dlg = new UsuarioFormDialog(owner, "Registrar Usuario", null, false);
@@ -227,6 +252,10 @@ public class UsuarioPanel extends JPanel {
         refrescarTabla();
     }
 
+    /**
+     * Obtiene el usuario seleccionado en la tabla.
+     * @return El usuario seleccionado o null si no hay selección.
+     */
     private Usuario usuarioSeleccionado() {
         int viewRow = tabla.getSelectedRow();
         if (viewRow < 0) {
@@ -235,6 +264,9 @@ public class UsuarioPanel extends JPanel {
         return tableModel.getAt(tabla.convertRowIndexToModel(viewRow));
     }
 
+    /**
+     * Abre el diálogo para modificar el usuario seleccionado.
+     */
     private void modificarUsuarioDialog() {
         Usuario existente = usuarioSeleccionado();
         if (existente == null) {
@@ -266,6 +298,9 @@ public class UsuarioPanel extends JPanel {
         }
     }
 
+    /**
+     * Abre el diálogo para consultar un usuario.
+     */
     private void consultarUsuarioDialog() {
         Usuario u = usuarioSeleccionado();
         if (u == null) {
@@ -284,6 +319,9 @@ public class UsuarioPanel extends JPanel {
         dlg.setVisible(true);
     }
 
+    /**
+     * Elimina lógicamente el usuario seleccionado.
+     */
     private void eliminarUsuario() {
         Usuario existente = usuarioSeleccionado();
         if (existente == null) {
@@ -314,6 +352,9 @@ public class UsuarioPanel extends JPanel {
         }
     }
 
+    /**
+     * Actualiza la tabla de usuarios con la información del controlador.
+     */
     private void refrescarTabla() {
         tableModel.setDatos(controller.listarTodos());
         aplicarFiltro();
@@ -362,6 +403,9 @@ public class UsuarioPanel extends JPanel {
         return null;
     }
 
+    /**
+     * Modelo de tabla para la visualización de usuarios.
+     */
     private class UsuarioTableModel extends AbstractTableModel {
 
         private final String[] columnas = new String[]{"Username", "Cédula", "Nombres", "Apellidos", "Rol", "Estado"};

@@ -58,6 +58,11 @@ import javax.swing.event.DocumentListener;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
 
+/**
+ * Panel principal para la gestión y visualización de horarios.
+ * Permite filtrar por docente, asignatura, aula y día, así como interactuar
+ * con una cuadrícula horaria para registrar, modificar o consultar clases.
+ */
 public class HorarioPanel extends JPanel {
 
     private static final String TODOS = "Todos";
@@ -242,6 +247,9 @@ public class HorarioPanel extends JPanel {
         dlg.setVisible(true);
     }
 
+    /**
+     * Limita la vista del docente para que solo vea sus propios horarios.
+     */
     private void aplicarRestriccionesRolDocente() {
         if (usuarioActual == null || usuarioActual.getRol() == null
                 || !"DOCENTE".equalsIgnoreCase(usuarioActual.getRol().trim())) {
@@ -298,6 +306,9 @@ public class HorarioPanel extends JPanel {
         }
     }
 
+    /**
+     * Construye los componentes visuales de la interfaz de usuario.
+     */
     private void construirUI() {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
@@ -315,6 +326,7 @@ public class HorarioPanel extends JPanel {
         header.add(lblTitulo, BorderLayout.NORTH);
         header.add(lblSubtitulo, BorderLayout.CENTER);
 
+        // Panel para exportación
         JPanel panelExportacion = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
         panelExportacion.setOpaque(false);
         if (usuarioActual != null && PermisosRol.puedeExportarReportes(usuarioActual)) {
@@ -358,6 +370,7 @@ public class HorarioPanel extends JPanel {
         panelBloqueVerHorario.add(Box.createVerticalStrut(6));
         panelBloqueVerHorario.add(filaBotonVerHorario);
 
+        // Panel de filtros
         JPanel panelFiltro = new JPanel(new GridBagLayout());
         panelFiltro.setOpaque(false);
         panelFiltro.setBorder(BorderFactory.createEmptyBorder(8, 0, 4, 0));
@@ -488,6 +501,7 @@ public class HorarioPanel extends JPanel {
         panelCentro.setOpaque(false);
         panelCentro.add(scrollLeyenda, BorderLayout.CENTER);
 
+        // Listeners para refresco automático
         txtFiltro.getDocument().addDocumentListener(new DocumentListener() {
             @Override
             public void insertUpdate(DocumentEvent e) {
@@ -513,6 +527,9 @@ public class HorarioPanel extends JPanel {
         add(panelCentro, BorderLayout.CENTER);
     }
 
+    /**
+     * Muestra una ventana modal con una vista ampliada de la grilla de horarios.
+     */
     private void abrirDialogoVistaHorario() {
         JFrame owner = (JFrame) javax.swing.SwingUtilities.getWindowAncestor(this);
         if (owner == null) {
@@ -555,6 +572,9 @@ public class HorarioPanel extends JPanel {
         refrescarTablaRespetandoModal();
     }
 
+    /**
+     * Filtra la lista de horarios basándose en los criterios de los JComboBox.
+     */
     private List<Horario> filtrarPorCombos(List<Horario> todos, String diaSel, FiltroDocente fd, FiltroAsig fa, FiltroAula fu) {
         List<Horario> r = new ArrayList<>();
         for (Horario h : todos) {
@@ -578,6 +598,9 @@ public class HorarioPanel extends JPanel {
         return r;
     }
 
+    /**
+     * Filtra la lista de horarios basándose en una cadena de texto.
+     */
     private List<Horario> filtrarPorTexto(List<Horario> lista, String texto) {
         if (texto == null || texto.trim().isEmpty()) {
             return new ArrayList<>(lista);
@@ -847,6 +870,9 @@ public class HorarioPanel extends JPanel {
         }
     }
 
+    /**
+     * Genera la lista de datos para la tabla de leyenda (referencia rápida).
+     */
     private List<FilaLeyenda> construirLeyenda(List<Horario> lista) {
         Map<String, FilaLeyenda> map = new LinkedHashMap<>();
         int n = 0;
@@ -942,6 +968,9 @@ public class HorarioPanel extends JPanel {
         return cod + " · " + hi + " – " + hf + "\nDocente: " + doc + "\nAula: " + aula + "\nID horario: " + h.getIdHorario();
     }
 
+    /**
+     * Renderiza o reconstruye la cuadrícula semanal basada en la lista de horarios proporcionada.
+     */
     private void reconstruirGrilla(List<Horario> lista) {
         panelGrilla.removeAll();
         GridBagConstraints gc = new GridBagConstraints();
@@ -1231,6 +1260,9 @@ public class HorarioPanel extends JPanel {
         confirmarEliminarHorario(elegido);
     }
 
+    /**
+     * Procesa la persistencia del horario tras interactuar con el formulario.
+     */
     private void procesarHorarioTrasFormulario(Horario r, Horario existenteModificar) {
         if (r == null) {
             return;
@@ -1326,6 +1358,9 @@ public class HorarioPanel extends JPanel {
         return usuarioActual != null ? usuarioActual.getIdUsuario() : 1;
     }
 
+    /**
+     * Solicita confirmación y ejecuta la eliminación de un horario.
+     */
     private void confirmarEliminarHorario(Horario existente) {
         if (existente == null) {
             return;
@@ -1435,6 +1470,9 @@ public class HorarioPanel extends JPanel {
         }
     }
 
+    /**
+     * Modelo de tabla para la leyenda de asignaturas.
+     */
     private class LeyendaTableModel extends AbstractTableModel {
 
         private final String[] columnas = new String[]{"#", "Código", "Asignatura", "Docente", "Aula"};
